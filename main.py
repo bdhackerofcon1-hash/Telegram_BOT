@@ -19,7 +19,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-BOT_TOKEN = "9069059654:AAF9OpvjopBksPK8xpxNc6DpxvNGEoBFWAk"
+BOT_TOKEN = os.environ.get("BOT_TOKEN")
 YML_FILE_PATH = ".github/workflows/main.yml"
 BINARY_FILE_NAME = "neo"
 BINARY_STORAGE_PATH = "stored_binary.bin"
