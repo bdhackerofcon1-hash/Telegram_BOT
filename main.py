@@ -9,6 +9,7 @@ import csv
 import shutil
 import schedule
 from datetime import datetime, timedelta
+from flask import Flask
 from telegram import Update, KeyboardButton, ReplyKeyboardMarkup, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters, CallbackQueryHandler
 from github import Github, GithubException
@@ -26,6 +27,22 @@ BINARY_STORAGE_PATH = "stored_binary.bin"
 ADMIN_IDS = [7651654602, 7651654602]
 DB_PATH = "bot_database.db"
 
+# --- Render Port Binding এর জন্য Flask ওয়েব সার্ভার ---
+web_app = Flask(__name__)
+
+@web_app.route("/")
+def home():
+    return "Bot is running!", 200
+
+def _run_flask():
+    port = int(os.environ.get("PORT", 8080))
+    web_app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
+
+def start_web_server():
+    server_thread = threading.Thread(target=_run_flask, daemon=True)
+    server_thread.start()
+    logger.info("Web server thread started for Render port binding.")
+# ----------------------------------------------------
 
 temp_data = {}
 
@@ -40,7 +57,6 @@ MAX_CONCURRENT_ATTACKS = 1
 ATTACK_METHODS = ["VC FLOOD", "BGMI FLOOD", "UDP FLOOD", "TCP FLOOD", "HTTP FLOOD", "SYN FLOOD"]
 
 def init_database():
-
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     
@@ -3783,8 +3799,12 @@ def main():
     print(f"🚀 Max Concurrent: {get_setting('max_concurrent_attacks', '3')}")
     print("━━━━━━━━━━━━━━━━━━━━")
     
+    # Start web server for Render port binding
+    start_web_server()
+    
     # Run bot
     application.run_polling()
 
 if __name__ == '__main__':
     main()
+    
